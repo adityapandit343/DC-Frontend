@@ -1,4 +1,4 @@
-# Siwan Doctor Admin Dashboard
+#  Admin Dashboard
 
 A comprehensive React admin dashboard for managing healthcare services, built with React, TypeScript, Tailwind CSS, and React Query.
 
