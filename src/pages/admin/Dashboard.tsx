@@ -2,15 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardAPI } from '../../services/api';
 import type { DashboardStats } from '../../services/types';
 import { mapDashboardStats } from '../../services/mappers';
-import { 
-  Users, 
-  Calendar, 
-  Stethoscope, 
-  DollarSign, 
-  TrendingUp,
-  Clock,
-  CheckCircle,
-  XCircle
+import {
+  Users, Calendar, Stethoscope, DollarSign, TrendingUp, Clock,
+  CheckCircle, XCircle, ArrowUpRight, MoreHorizontal, Activity,
 } from 'lucide-react';
 
 export default function Dashboard() {
@@ -19,170 +13,65 @@ export default function Dashboard() {
     queryFn: () => dashboardAPI.getAdminDashboardCount().then(res => mapDashboardStats(res.data.data)),
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
+  if (isLoading) return <div className="page-loading"><div className="loading-ring" /><span>Loading your overview</span></div>;
+  if (error) return <div className="error-panel">Unable to load dashboard data. Please try again.</div>;
 
-  if (error) {
-    return (
-      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-        Error loading dashboard data
-      </div>
-    );
-  }
-
-  const statsData = stats || {
-    totalAppointments: 0,
-    completedAppointments: 0,
-    pendingAppointments: 0,
-    cancelledAppointments: 0,
-    totalPatients: 0,
-    totalDoctors: 0,
-    totalRevenue: 0,
-  };
-
+  const statsData = stats || { totalAppointments: 0, completedAppointments: 0, pendingAppointments: 0, cancelledAppointments: 0, totalPatients: 0, totalDoctors: 0, totalRevenue: 0 };
   const statCards = [
-    {
-      title: 'Total Appointments',
-      value: statsData.totalAppointments,
-      icon: Calendar,
-      color: 'blue',
-      trend: '+12%',
-    },
-    {
-      title: 'Total Patients',
-      value: statsData.totalPatients,
-      icon: Users,
-      color: 'green',
-      trend: '+8%',
-    },
-    {
-      title: 'Total Doctors',
-      value: statsData.totalDoctors,
-      icon: Stethoscope,
-      color: 'purple',
-      trend: '+5%',
-    },
-    {
-      title: 'Total Revenue',
-      value: `$${statsData.totalRevenue.toLocaleString()}`,
-      icon: DollarSign,
-      color: 'yellow',
-      trend: '+15%',
-    },
+    { title: 'Appointments', value: statsData.totalAppointments, trend: '+12.8%', icon: Calendar, tone: 'teal' },
+    { title: 'Active patients', value: statsData.totalPatients, trend: '+8.4%', icon: Users, tone: 'blue' },
+    { title: 'Medical team', value: statsData.totalDoctors, trend: '+5.2%', icon: Stethoscope, tone: 'violet' },
+    { title: 'Total revenue', value: `$${statsData.totalRevenue.toLocaleString()}`, trend: '+15.1%', icon: DollarSign, tone: 'amber' },
   ];
-
   const appointmentStats = [
-    {
-      title: 'Completed',
-      value: statsData.completedAppointments,
-      icon: CheckCircle,
-      color: 'green',
-    },
-    {
-      title: 'Pending',
-      value: statsData.pendingAppointments,
-      icon: Clock,
-      color: 'yellow',
-    },
-    {
-      title: 'Cancelled',
-      value: statsData.cancelledAppointments,
-      icon: XCircle,
-      color: 'red',
-    },
+    { title: 'Completed', value: statsData.completedAppointments, icon: CheckCircle, tone: 'success' },
+    { title: 'Awaiting confirmation', value: statsData.pendingAppointments, icon: Clock, tone: 'warning' },
+    { title: 'Cancelled', value: statsData.cancelledAppointments, icon: XCircle, tone: 'danger' },
   ];
-
-  const bgColorClasses = {
-    blue: 'bg-blue-50',
-    green: 'bg-green-50',
-    purple: 'bg-purple-50',
-    yellow: 'bg-yellow-50',
-    red: 'bg-red-50',
-  };
-
-  const textColorClasses = {
-    blue: 'text-blue-600',
-    green: 'text-green-600',
-    purple: 'text-purple-600',
-    yellow: 'text-yellow-600',
-    red: 'text-red-600',
-  };
+  const activity = [
+    ['New appointment booked', 'A patient booked with Dr. Sarah Wilson', '2 min ago', 'teal'],
+    ['Appointment completed', 'Dr. Michael Chen completed a consultation', '18 min ago', 'blue'],
+    ['New patient registered', 'A new patient profile was created', '42 min ago', 'violet'],
+    ['Payment received', 'Payment processed for consultation #2841', '1 hr ago', 'amber'],
+  ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-600">Overview of your healthcare platform</p>
-      </div>
-
-      {/* Main Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {statCards.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.title} className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2">{stat.value}</p>
-                  <div className="flex items-center mt-2 text-sm">
-                    <TrendingUp className="w-4 h-4 text-green-500 mr-1" />
-                    <span className="text-green-600">{stat.trend}</span>
-                    <span className="text-gray-500 ml-1">from last month</span>
-                  </div>
-                </div>
-                <div className={`p-3 rounded-lg ${bgColorClasses[stat.color as keyof typeof bgColorClasses]}`}>
-                  <Icon className={`w-6 h-6 ${textColorClasses[stat.color as keyof typeof textColorClasses]}`} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Appointment Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {appointmentStats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.title} className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2">{stat.value}</p>
-                </div>
-                <div className={`p-3 rounded-lg ${bgColorClasses[stat.color as keyof typeof bgColorClasses]}`}>
-                  <Icon className={`w-6 h-6 ${textColorClasses[stat.color as keyof typeof textColorClasses]}`} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Recent Activity Section */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
-        <div className="space-y-4">
-          {[1, 2, 3, 4, 5].map((item) => (
-            <div key={item} className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
-              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-blue-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">New appointment booked</p>
-                <p className="text-xs text-gray-500">2 minutes ago</p>
-              </div>
-              <span className="text-sm text-gray-600">Dr. Smith</span>
-            </div>
-          ))}
+    <div className="dashboard-page">
+      <section className="dashboard-hero">
+        <div>
+          <div className="eyebrow"><span className="live-dot" /> Live overview</div>
+          <h1>Good morning, <span>{'Admin'}</span></h1>
+          <p>Here&apos;s what&apos;s happening across your practice today.</p>
         </div>
+        <button className="ghost-action"><Calendar size={16} /> Today, Jun 24 <ArrowUpRight size={15} /></button>
+      </section>
+
+      <section className="metric-grid">
+        {statCards.map(({ title, value, trend, icon: Icon, tone }) => (
+          <article className="metric-card" key={title}>
+            <div className="metric-top"><span>{title}</span><div className={`metric-icon ${tone}`}><Icon size={18} /></div></div>
+            <div className="metric-value">{value}</div>
+            <div className="metric-trend"><TrendingUp size={14} /> {trend} <span>vs last month</span></div>
+          </article>
+        ))}
+      </section>
+
+      <div className="dashboard-columns">
+        <section className="surface-card activity-card">
+          <div className="section-heading"><div><div className="eyebrow">Practice pulse</div><h2>Recent activity</h2></div><button className="icon-button" aria-label="More activity options"><MoreHorizontal size={19} /></button></div>
+          <div className="activity-list">
+            {activity.map(([title, description, time, tone]) => <div className="activity-row" key={title}><div className={`activity-mark ${tone}`}><Activity size={16} /></div><div className="activity-copy"><strong>{title}</strong><span>{description}</span></div><time>{time}</time></div>)}
+          </div>
+          <button className="text-action">View all activity <ArrowUpRight size={15} /></button>
+        </section>
+
+        <section className="surface-card appointment-card">
+          <div className="section-heading"><div><div className="eyebrow">Today</div><h2>Appointment status</h2></div><span className="date-chip">24 Jun</span></div>
+          <div className="status-list">{appointmentStats.map(({ title, value, icon: Icon, tone }) => <div className="status-row" key={title}><div className={`status-icon ${tone}`}><Icon size={17} /></div><span>{title}</span><strong>{value}</strong></div>)}</div>
+          <div className="progress-block"><div><span>Daily completion</span><strong>{statsData.totalAppointments ? Math.round((statsData.completedAppointments / statsData.totalAppointments) * 100) : 0}%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: `${statsData.totalAppointments ? Math.round((statsData.completedAppointments / statsData.totalAppointments) * 100) : 0}%` }} /></div></div>
+        </section>
       </div>
     </div>
   );
 }
+
